@@ -1,5 +1,5 @@
-from contextlib import closing
 import sqlite3
+from contextlib import closing
 
 from app.config import database_path
 
@@ -58,13 +58,15 @@ def get_group(group_id):
         members = conn.execute(
             "SELECT name FROM members WHERE group_id = ? ORDER BY position", (group_id,)
         ).fetchall()
-    return {"id": row["id"], "name": row["name"], "participants": [item["name"] for item in members]}
+    participants = [item["name"] for item in members]
+    return {"id": row["id"], "name": row["name"], "participants": participants}
 
 
 def insert_expense(group_id, payer, amount, description, participants):
     with closing(get_conn()) as conn, conn:
         expense_id = conn.execute(
-            "INSERT INTO expenses (group_id, payer, amount, description) VALUES (?, ?, ?, ?)",
+            "INSERT INTO expenses (group_id, payer, amount, description) "
+            "VALUES (?, ?, ?, ?)",
             (group_id, payer, amount, description),
         ).lastrowid
         conn.executemany(
